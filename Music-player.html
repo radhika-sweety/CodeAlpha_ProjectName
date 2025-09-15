@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{
+  font-family:"Poppins",sans-serif;
+  background:linear-gradient(135deg,#ff6f91);
+  background-size:400% 400%;
+  animation:bg 14s ease infinite;
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;margin:0;
+}
+@keyframes bg{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.player{
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(12px);
+  padding:25px;
+  border-radius:20px;
+  width:340px;
+  color:#fff;
+  text-align:center;
+  box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+.cover{
+  width:220px;height:220px;
+  margin:0 auto 15px;
+  border-radius:20px;
+  object-fit:cover;
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);
+}
+audio{width:100%;margin:15px 0;}
+.controls button{
+  background:#f9f871;color:#4c1d95;
+  border:none;
+  padding:10px 16px;
+  margin:0 5px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:transform .2s;
+}
+.controls button:hover{transform:scale(1.1);}
+.playlist{
+  margin-top:20px;text-align:left;
+  max-height:150px;overflow-y:auto;
+}
+.playlist li{
+  list-style:none;
+  padding:8px 12px;
+  margin:4px 0;
+  background:rgba(255,255,255,0.18);
+  border-radius:8px;
+  cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  transition:background .3s;
+}
+.playlist img{
+  width:40px;height:40px;
+  border-radius:6px;
+  object-fit:cover;
+}
+.playlist li:hover{background:rgba(255,255,255,0.3);}
+.playlist li.active{
+  background:#f9f871;
+  color:#4c1d95;
+  font-weight:bold;
+}
+/* Overall page background */
+body {
+  background: linear-gradient(135deg, #fb6cd0, #2a5298); /* page gets a blue gradient */
+}
+
+/* Music player container (the grid/card) */
+.player {
+  background: rgba(255, 255, 255, 0.15); /* translucent white/grey */
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+}
+
+/* Optional: playlist list items with their own shade */
+.playlist li {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+
+
+</style>
+</head>
+<body>
+
+<div class="player">
+  <h2>🎧 Music Player</h2>
+  <img id="cover" src="" alt="Cover" class="cover">
+  <audio id="audio" controls></audio>
+
+  <div class="controls">
+    <button onclick="prevSong()">⏮ Prev</button>
+    <button onclick="togglePlay()">⏯ Play/Pause</button>
+    <button onclick="nextSong()">⏭ Next</button>
+  </div>
+
+  <ul class="playlist" id="playlist"></ul>
+</div>
+
+<script>
+// === Playlist: update with your songs & cover images ===
+const tracks = [
+  {
+    title:"love Beat",
+    src:"songs/lovebeat.mp3",
+    img:"covers/untitled design.png"
+  },
+  {
+    title:"emotional-piano",
+    src:"songs/emotional-piano.mp3",
+    img:"covers/piano.jpg"
+  },
+  {
+    title:"music",
+    src:"songs/music.mp3",
+    img:"covers/headphone.jpg"
+  }
+];
+// === Place mp3 files inside 'songs/' and images inside 'covers/' ===
+
+// ==== Elements ====
+const audio   = document.getElementById('audio');
+const list    = document.getElementById('playlist');
+const cover   = document.getElementById('cover');
+let currentIndex = 0;
+
+// ==== Build Playlist UI ====
+tracks.forEach((track,i)=>{
+  const li = document.createElement('li');
+  li.innerHTML = `<img src="${track.img}" alt="">
+                  <span>${track.title}</span>`;
+  li.onclick = ()=>loadSong(i,true);
+  list.appendChild(li);
+});
+
+// ==== Functions ====
+function loadSong(index, playNow=false){
+  currentIndex = index;
+  audio.src = tracks[index].src;
+  cover.src = tracks[index].img;
+  updateActive();
+  if(playNow) audio.play();
+}
+function updateActive(){
+  [...list.children].forEach((li,i)=>{
+    li.classList.toggle('active', i===currentIndex);
+  });
+}
+function togglePlay(){
+  if(audio.paused) audio.play(); else audio.pause();
+}
+function nextSong(){
+  currentIndex = (currentIndex+1) % tracks.length;
+  loadSong(currentIndex,true);
+}
+function prevSong(){
+  currentIndex = (currentIndex-1+tracks.length) % tracks.length;
+  loadSong(currentIndex,true);
+}
+audio.addEventListener('ended', nextSong);
+
+// Initial load
+loadSong(0,false);
+</script>
+
+</body>
+</html>
